@@ -28,7 +28,7 @@ jobs:
           flavor: latest=false
           tags: |
             type=sha,prefix=sha-
-            type=semver,pattern={{version}}
+            type=match,pattern=v(.*),group=1
       - uses: docker/build-push-action@v6
         with:
           context: .
