@@ -25,6 +25,21 @@ if os.path.exists(relative_path("logging.yaml")):
 
 
 app = FastAPI(lifespan=lifespan)
+class ForceHTTPS:
+    """Behind the cluster's HTTPS ingress: make the app build https:// and wss:// links"""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            scope["scheme"] = "https"
+        elif scope["type"] == "websocket":
+            scope["scheme"] = "wss"
+        await self.app(scope, receive, send)
+
+
+if os.environ.get("FORCE_HTTPS"):
+    app.add_middleware(ForceHTTPS)
 
 app.mount("/static", StaticFiles(directory=relative_path("static")), name="static")
 

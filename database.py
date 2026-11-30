@@ -4,7 +4,8 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, SQLModel, create_engine
 
-sqlite_file_name = "results.db"
+import os
+sqlite_file_name = os.environ.get("RESULTS_DB", "results.db")
 sqlite_url = f"sqlite:///{sqlite_file_name}"
 
 connect_args = {"check_same_thread": False}
